@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중장년 재취업 매칭 시뮬레이터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --font-sans: ui-sans-serif,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --color-background-primary:#ffffff;
+  --color-background-secondary:#f7f8fa;
+  --color-text-primary:#1a1d21;
+  --color-text-secondary:#5b6470;
+  --color-text-tertiary:#9aa3ad;
+  --color-border-tertiary:#e3e6ea;
+  --color-border-secondary:#c8cdd4;
+  --color-background-info:#e8f0f9;
+  --border-radius-md:8px;
+  --border-radius-lg:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:#eef0f3;color:var(--color-text-primary);line-height:1.5}
+.page{max-width:880px;margin:0 auto;padding:1.5rem}
+.app-head{margin:0.5rem 0 0.25rem}
+.app-head h1{font-size:20px;font-weight:600;letter-spacing:-0.01em}
+.app-head p{font-size:13px;color:var(--color-text-secondary);margin-top:4px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.tabs{display:flex;gap:0;border-bottom:1.5px solid var(--color-border-tertiary);margin-bottom:2rem;overflow-x:auto;scrollbar-width:thin}
+.tab{padding:10px 22px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1.5px;transition:all .2s;display:flex;align-items:center;gap:7px;flex-shrink:0;white-space:nowrap}
+.tab.active{color:#185FA5;border-bottom:2px solid #185FA5}
+.tab:hover:not(.active){color:var(--color-text-primary)}
+.tab:focus-visible{outline:2px solid #185FA5;outline-offset:2px;border-radius:4px}
+.form-panel{display:none}
+.form-panel.active{display:block}
+.section-block{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.section-title{font-size:13px;font-weight:500;color:#185FA5;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.section-title i{font-size:16px}
+.field-row{display:grid;gap:12px;margin-bottom:12px}
+.field-row.two{grid-template-columns:1fr 1fr}
+.field-row.three{grid-template-columns:1fr 1fr 1fr}
+.field-row.single{grid-template-columns:1fr}
+.field-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;font-weight:500}
+.field-label .req{color:#D85A30;margin-left:2px}
+input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;font-size:14px;font-family:var(--font-sans);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+input:focus,select:focus,textarea:focus{outline:2px solid #185FA5;outline-offset:0;border-color:#185FA5}
+textarea{resize:vertical;min-height:72px;line-height:1.6}
+select{height:36px}
+.radio-group,.check-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.radio-item,.check-item{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-text-primary);cursor:pointer;padding:5px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:20px;background:var(--color-background-secondary);transition:all .15s}
+.radio-item:hover,.check-item:hover{border-color:var(--color-border-secondary)}
+.radio-item input,.check-item input{accent-color:#185FA5}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{display:flex;align-items:center;gap:5px;padding:4px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:20px;font-size:12px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.form-hint{font-size:12px;color:var(--color-text-tertiary);margin-top:4px}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1rem 0}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;background:var(--color-background-info);color:#0C447C;margin-left:6px}
+.weight-note{font-size:11px;color:var(--color-text-tertiary);margin-left:auto}
+.submit-row{display:flex;justify-content:flex-end;gap:10px;margin-top:1.5rem}
+.btn-primary{padding:10px 28px;background:#185FA5;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font-sans)}
+.btn-primary:hover{background:#0C447C}
+.btn-secondary{padding:10px 20px;background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+
+/* ===== results view ===== */
+.results-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem}
+.results-toolbar .tb-field{flex:1;min-width:180px}
+.tb-meta{font-size:12px;color:var(--color-text-tertiary);width:100%}
+.weights-pill{display:inline-flex;gap:6px;font-size:11px;color:var(--color-text-secondary);margin-top:6px;flex-wrap:wrap}
+.weights-pill b{color:#185FA5;font-weight:600}
+.match-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.1rem 1.35rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.match-card .rank-accent{position:absolute;left:0;top:0;bottom:0;width:3px;background:#185FA5}
+.match-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:0.9rem}
+.match-id{font-size:11px;color:var(--color-text-tertiary);font-weight:600;letter-spacing:.04em}
+.match-name{font-size:15px;font-weight:600;margin-top:2px}
+.match-sub{font-size:12px;color:var(--color-text-secondary);margin-top:3px}
+.overall-wrap{text-align:right;min-width:96px}
+.overall-num{font-size:30px;font-weight:700;line-height:1;letter-spacing:-0.02em}
+.overall-label{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.tier{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:5px}
+.tier.high{background:#e3f3e8;color:#1d7a45}
+.tier.mid{background:#fdf2e3;color:#9a6512}
+.tier.low{background:#f3e6e3;color:#9a3b25}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.score-label{font-size:12.5px;color:var(--color-text-primary);min-width:120px;display:flex;align-items:center;gap:6px}
+.score-label .wt{font-size:10px;color:var(--color-text-tertiary)}
+.score-bar{flex:1;height:6px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.score-fill{height:100%;background:#185FA5;border-radius:3px;transition:width .35s ease}
+.score-val{font-size:12px;font-weight:600;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.qual-block{margin-top:0.9rem;padding-top:0.9rem;border-top:0.5px solid var(--color-border-tertiary)}
+.qual-head{font-size:11.5px;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.qual-head .ai-chip{font-size:10px;font-weight:600;color:#0C447C;background:var(--color-background-info);padding:1px 7px;border-radius:9px}
+.qual-control{display:flex;align-items:center;gap:12px}
+.qual-control input[type=range]{flex:1;accent-color:#185FA5}
+.score-input{width:54px;font-size:12px;text-align:center}
+.reasons{margin-top:0.9rem;display:flex;flex-direction:column;gap:5px}
+.reason{font-size:12px;color:var(--color-text-secondary);display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+.reason i{font-size:14px;margin-top:1px}
+.reason.plus i{color:#1d7a45}
+.reason.minus i{color:#c0612e}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--color-text-tertiary);font-size:13px}
+.btn-ai{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-family:var(--font-sans);padding:6px 12px;border:0.5px solid #185FA5;color:#185FA5;background:var(--color-background-info);border-radius:20px;cursor:pointer;white-space:nowrap}
+.btn-ai:hover:not(:disabled){background:#185FA5;color:#fff}
+.btn-ai:disabled{opacity:.55;cursor:default}
+.btn-ai i{font-size:14px}
+.spin{animation:spin .9s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.qual-reason{font-size:12px;color:var(--color-text-secondary);margin-top:8px;line-height:1.55;font-style:italic}
+.qual-reason.err{color:#c0612e;font-style:normal}
+.src-tag{font-size:10px;font-weight:600;padding:1px 7px;border-radius:9px;margin-left:6px}
+.src-tag.ai{background:var(--color-background-info);color:#0C447C}
+.src-tag.manual{background:#eceef1;color:#5b6470}
+.src-tag.heuristic{background:#f1ede3;color:#876a3a}
+.btn-batch{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-family:var(--font-sans);padding:8px 14px;border:none;color:#fff;background:#185FA5;border-radius:var(--border-radius-md);cursor:pointer}
+.btn-batch:hover:not(:disabled){background:#0C447C}
+.btn-batch:disabled{opacity:.6;cursor:default}
+.runtime-hint{font-size:11px;color:var(--color-text-tertiary);margin-top:8px;width:100%;display:flex;align-items:center;gap:5px}
+.audit-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem}
+.audit-toolbar .at-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.audit-toolbar .at-title i{color:#185FA5}
+.audit-toolbar .spacer{flex:1}
+.audit-count{font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);padding:2px 9px;border-radius:10px}
+.btn-export{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-family:var(--font-sans);padding:7px 13px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);border-radius:var(--border-radius-md);cursor:pointer}
+.btn-export:hover{border-color:#185FA5;color:#185FA5}
+.btn-export.danger:hover{border-color:#c0612e;color:#c0612e}
+.audit-scroll{overflow-x:auto;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);background:var(--color-background-primary)}
+.audit-table{width:100%;border-collapse:collapse;font-size:12px;min-width:760px}
+.audit-table th{text-align:left;font-weight:600;color:var(--color-text-secondary);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--color-border-tertiary);white-space:nowrap;background:var(--color-background-secondary)}
+.audit-table td{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top;color:var(--color-text-primary);line-height:1.5}
+.audit-table tr:last-child td{border-bottom:none}
+.audit-table tr:hover td{background:var(--color-background-secondary)}
+.audit-ts{font-variant-numeric:tabular-nums;color:var(--color-text-secondary);white-space:nowrap}
+.audit-pair{font-weight:500}
+.audit-pair small{display:block;color:var(--color-text-tertiary);font-weight:400;font-size:11px;margin-top:2px}
+.type-chip{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:9px;white-space:nowrap}
+.type-chip.ai{background:var(--color-background-info);color:#0C447C}
+.type-chip.manual{background:#f4ece1;color:#876a3a}
+.delta{font-variant-numeric:tabular-nums;white-space:nowrap}
+.delta b{font-weight:700}
+.delta .arrow{color:var(--color-text-tertiary);margin:0 3px}
+.ovr-yes{color:#9a6512;font-weight:600}
+.ovr-no{color:var(--color-text-tertiary)}
+.audit-model{font-size:11px;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
+.audit-reason{color:var(--color-text-secondary);max-width:240px}
+.seg{display:inline-flex;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:1.25rem}
+.seg button{padding:8px 18px;font-size:13px;font-family:var(--font-sans);border:none;border-right:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer}
+.seg button:last-child{border-right:none}
+.seg button.active{background:#185FA5;color:#fff;font-weight:500}
+.roster-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:0.85rem}
+.rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.rc-id{font-size:11px;font-weight:700;color:var(--color-text-tertiary);margin-right:6px}
+.rc-name{font-size:14.5px;font-weight:600}
+.rc-meta{font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;line-height:1.5}
+.rc-expertise{font-size:12px;color:var(--color-text-secondary);margin-top:8px;line-height:1.55}
+.rc-expertise b{color:#185FA5;font-weight:600;margin-right:5px;font-size:11px}
+@media (max-width:640px){
+  .field-row.two,.field-row.three{grid-template-columns:1fr}
+  .page{padding:1rem}
+  .score-label{min-width:96px}
+}
+@media (prefers-reduced-motion:reduce){.score-fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="app-head">
+  <h1>중장년 재취업 매칭 시뮬레이터</h1>
+  <p>구직자·구인기업 입력을 받아 경력(40%)·근무조건(30%)·조직문화(30%) 가중 점수로 적합도를 산출합니다.</p>
+</div>
+
+<h2 class="sr-only">구직자 취업지원서 및 구인기업 구인요구서 양식과 매칭 결과</h2>
+
+<div style="padding:1rem 0">
+<div class="tabs" role="tablist">
+  <button class="tab active" role="tab" aria-selected="true" onclick="switchTab('seeker')"><i class="ti ti-user-check" aria-hidden="true"></i> 구직자 취업지원서</button>
+  <button class="tab" role="tab" aria-selected="false" onclick="switchTab('employer')"><i class="ti ti-building" aria-hidden="true"></i> 구인기업 구인요구서</button>
+  <button class="tab" role="tab" aria-selected="false" onclick="switchTab('roster')"><i class="ti ti-list-details" aria-hidden="true"></i> 등록 명단</button>
+  <button class="tab" role="tab" aria-selected="false" onclick="switchTab('results')"><i class="ti ti-arrows-shuffle" aria-hidden="true"></i> 매칭 결과</button>
+  <button class="tab" role="tab" aria-selected="false" onclick="switchTab('audit')"><i class="ti ti-history" aria-hidden="true"></i> 감사 로그 <span id="audit-tab-count" style="font-size:11px;color:var(--color-text-tertiary)">(0)</span></button>
+</div>
+
+<!-- ===== 구직자 패널 ===== -->
+<div id="seeker" class="form-panel active">
+
+  <div class="section-block">
+    <div class="section-title"><i class="ti ti-id-badge" aria-hidden="true"></i> 기본 인적사항</div>
+    <div class="field-row two">
+      <div><div class="field-label">성명<span class="req">*</span></div><input id="s_name" type="text" placeholder="홍길동"></div>
+      <div><div class="field-label">연락처<span class="req">*</span></div><input type="tel" placeholder="010-0000-0000"></div>
+    </div>
+    <div class="field-row two">
+      <div><div class="field-label">이메일<span class="req">*</span></div><input type="email" placeholder="example@email.com"></div>
+      <div><div class="field-label">거주 권역<span class="req">*</span><span class="badge">매칭 사용</span></div>
+        <select id="s_region">
+          <option value="">선택</option>
+          <option value="seoul-ne">서울 동북권 (노원·강북·성북 등)</option>
+          <option value="seoul-sw">서울 서남권 (구로·영등포·금천 등)</option>
+          <option value="seoul-central">서울 도심권 (중구·종로·마포 등)</option>
+          <option value="gyeonggi-south">경기 남부 (성남·수원·판교 등)</option>
+          <option value="gyeonggi-north">경기 북부 (의정부·고양 등)</option>
+          <option value="incheon">인천</option>
+          <option value="remote">재택·원격 우선</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row two">
+      <div><div class="field-label">최종 학력</div>
+        <select><option>선택</option><option>고등학교 졸업</option><option>전문대 졸업</option><option>대학교 졸업</option><option>대학원 석사</option><option>대학원 박사</option></select>
+      </div>
+      <div><div class="field-label">전공 / 학과</div><input type="text" placeholder="경영학과"></div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-title"><i class="ti ti-briefcase" aria-hidden="true"></i> 경력 핵심 요약 <span class="weight-note">매칭 가중치 40%</span></div>
+    <div class="field-row two">
+      <div><div class="field-label">총 경력 연수<span class="req">*</span></div>
+        <select id="s_years">
+          <option value="">선택</option>
+          <option value="3">5년 미만</option>
+          <option value="7">5~10년</option>
+          <option value="12">10~15년</option>
+          <option value="17">15~20년</option>
+          <option value="22">20~25년</option>
+          <option value="27">25~30년</option>
+          <option value="32">30년 이상</option>
+        </select>
+      </div>
+      <div><div class="field-label">가장 오래 종사한 업종<span class="req">*</span></div>
+        <select id="s_industry">
+          <option value="">선택</option>
+          <option value="manufacturing">제조</option>
+          <option value="food">식품</option>
+          <option value="distribution">유통</option>
+          <option value="finance">금융</option>
+          <option value="it">IT</option>
+          <option value="welfare">복지·공공</option>
+          <option value="etc">기타</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">핵심 직무 전문성 (최대 3가지)<span class="req">*</span></div>
+        <input id="s_expertise" type="text" placeholder="예: 영업 관리, 원가 분석, 생산 공정 개선">
+        <div class="form-hint">20~30년 경력 중 가장 자신 있는 전문성을 구체적으로 입력해 주세요. (기업 Must-have와의 적합도는 AI·심사자가 정성 평가합니다.)</div>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">최근 3년간 주요 성과</div>
+        <textarea placeholder="예: 연 매출 30억 영업팀 총괄, 원가 절감률 15% 달성, 신규 거래처 50개 개척"></textarea>
+      </div>
+    </div>
+    <div class="field-row two">
+      <div><div class="field-label">최고 직급</div><input type="text" placeholder="예: 부장 / 팀장 / 본부장"></div>
+      <div><div class="field-label">가장 최근 회사 규모</div>
+        <select><option>선택</option><option>10인 미만 소규모</option><option>10~50인</option><option>50~300인 중소기업</option><option>300~1000인 중견기업</option><option>1000인 이상 대기업</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-title"><i class="ti ti-adjustments" aria-hidden="true"></i> 근무 조건 & 선호도 <span class="weight-note">매칭 가중치 30%</span></div>
+    <div class="field-row two">
+      <div><div class="field-label">희망 고용 형태<span class="req">*</span></div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="s_jobtype" value="fulltime"> 정규직</label>
+          <label class="radio-item"><input type="radio" name="s_jobtype" value="contract"> 계약직</label>
+          <label class="radio-item"><input type="radio" name="s_jobtype" value="parttime"> 파트타임</label>
+          <label class="radio-item"><input type="radio" name="s_jobtype" value="freelance"> 프리랜서</label>
+        </div>
+      </div>
+      <div><div class="field-label">희망 월 급여 (최저)<span class="req">*</span></div>
+        <select id="s_pay">
+          <option value="">선택</option>
+          <option value="1">200만원 미만</option>
+          <option value="2">200~250만원</option>
+          <option value="3">250~300만원</option>
+          <option value="4">300~350만원</option>
+          <option value="5">350~400만원</option>
+          <option value="6">400만원 이상</option>
+          <option value="0">협의 가능</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">입사 가능 시기</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="s_start" value="0"> 즉시</label>
+          <label class="radio-item"><input type="radio" name="s_start" value="1"> 1개월 이내</label>
+          <label class="radio-item"><input type="radio" name="s_start" value="2"> 2~3개월 이내</label>
+          <label class="radio-item"><input type="radio" name="s_start" value="3"> 미정</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-title"><i class="ti ti-heart" aria-hidden="true"></i> 조직문화 적합도 <span class="weight-note">매칭 가중치 30%</span></div>
+    <div class="field-row single">
+      <div><div class="field-label">선호하는 조직 유형<span class="req">*</span></div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="s_org" value="enterprise"> 대기업·공공기관형 (체계·안정)</label>
+          <label class="radio-item"><input type="radio" name="s_org" value="sme"> 중견·중소기업형 (전문성)</label>
+          <label class="radio-item"><input type="radio" name="s_org" value="startup"> 스타트업형 (자율·성장)</label>
+          <label class="radio-item"><input type="radio" name="s_org" value="nonprofit"> 사회적기업·비영리형</label>
+        </div>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">의사결정 방식 선호</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="s_decision" value="horizontal"> 수평적·토론형</label>
+          <label class="radio-item"><input type="radio" name="s_decision" value="vertical"> 수직적·신속결정형</label>
+          <label class="radio-item"><input type="radio" name="s_decision" value="any"> 무관</label>
+        </div>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">나의 강점 역할 유형 (복수 선택)</div>
+        <div class="check-group" id="s_roles">
+          <label class="check-item"><input type="checkbox" value="system"> 시스템·프로세스 구축자</label>
+          <label class="check-item"><input type="checkbox" value="field"> 현장 실무 전문가</label>
+          <label class="check-item"><input type="checkbox" value="mentor"> 멘토·후진 양성형</label>
+          <label class="check-item"><input type="checkbox" value="network"> 영업·대외 네트워크형</label>
+          <label class="check-item"><input type="checkbox" value="strategy"> 전략·기획 자문형</label>
+          <label class="check-item"><input type="checkbox" value="ops"> 운영·실행 총괄형</label>
+        </div>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">본인 소개 및 지원 동기</div>
+        <textarea placeholder="합류하려는 이유, 경력을 어떻게 기여할 것인지 자유롭게 작성해 주세요."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-row">
+    <button class="btn-secondary" onclick="switchTab('results')">매칭 결과 보기</button>
+    <button class="btn-primary" onclick="submitSeeker()">취업지원서 제출 ↗</button>
+  </div>
+</div>
+
+<!-- ===== 구인기업 패널 ===== -->
+<div id="employer" class="form-panel">
+
+  <div class="section-block">
+    <div class="section-title"><i class="ti ti-building" aria-hidden="true"></i> 기업 기본 정보</div>
+    <div class="field-row two">
+      <div><div class="field-label">기업명<span class="req">*</span></div><input id="e_company" type="text" placeholder="(주)상상우리"></div>
+      <div><div class="field-label">담당자 성명 및 직책<span class="req">*</span></div><input type="text" placeholder="김철수 대표 / 이영희 인사팀장"></div>
+    </div>
+    <div class="field-row two">
+      <div><div class="field-label">연락처<span class="req">*</span></div><input type="tel" placeholder="010-0000-0000"></div>
+      <div><div class="field-label">이메일<span class="req">*</span></div><input type="email" placeholder="contact@company.com"></div>
+    </div>
+    <div class="field-row three">
+      <div><div class="field-label">업종<span class="req">*</span></div>
+        <select id="e_industry">
+          <option value="">선택</option>
+          <option value="manufacturing">제조</option>
+          <option value="food">식품</option>
+          <option value="distribution">유통</option>
+          <option value="finance">금융</option>
+          <option value="it">IT</option>
+          <option value="welfare">복지·공공</option>
+          <option value="etc">기타</option>
+        </select>
+      </div>
+      <div><div class="field-label">직원 수</div>
+        <select id="e_size">
+          <option value="">선택</option>
+          <option value="micro">5인 미만</option>
+          <option value="small">5~10인</option>
+          <option value="small">10~30인</option>
+          <option value="mid">30~100인</option>
+          <option value="large">100인 이상</option>
+        </select>
+      </div>
+      <div><div class="field-label">기업 성장 단계<span class="req">*</span></div>
+        <select id="e_stage">
+          <option value="">선택</option>
+          <option value="early">창업 초기 (0~2년)</option>
+          <option value="growth-early">초기 성장기 (2~5년)</option>
+          <option value="growth">성장기 (5~10년)</option>
+          <option value="mature">성숙기 (10년+)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row two">
+      <div><div class="field-label">근무지 권역<span class="req">*</span><span class="badge">매칭 사용</span></div>
+        <select id="e_region">
+          <option value="">선택</option>
+          <option value="seoul-ne">서울 동북권</option>
+          <option value="seoul-sw">서울 서남권</option>
+          <option value="seoul-central">서울 도심권</option>
+          <option value="gyeonggi-south">경기 남부</option>
+          <option value="gyeonggi-north">경기 북부</option>
+          <option value="incheon">인천</option>
+          <option value="remote">재택·원격 가능</option>
+        </select>
+      </div>
+      <div><div class="field-label">회사 한 줄 소개</div><input type="text" placeholder="예: 중장년 재취업을 돕는 AI 기반 사회적기업"></div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-title"><i class="ti ti-target" aria-hidden="true"></i> 채용 직무 요구사항 <span class="weight-note">매칭 가중치 40%</span></div>
+    <div class="field-row two">
+      <div><div class="field-label">채용 직무명<span class="req">*</span></div><input id="e_jobtitle" type="text" placeholder="예: 영업총괄 / 운영관리 / 기획자문"></div>
+      <div><div class="field-label">채용 형태<span class="req">*</span></div>
+        <div class="radio-group" style="margin-top:4px">
+          <label class="radio-item"><input type="radio" name="e_type" value="fulltime"> 정규직</label>
+          <label class="radio-item"><input type="radio" name="e_type" value="contract"> 계약직</label>
+          <label class="radio-item"><input type="radio" name="e_type" value="parttime"> 파트타임</label>
+          <label class="radio-item"><input type="radio" name="e_type" value="advisor"> 자문·고문</label>
+        </div>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div>
+        <div class="field-label">반드시 있어야 하는 경험/역량 (Must have)<span class="req">*</span></div>
+        <textarea id="e_musthave" placeholder="예: B2B 제조업 영업 10년 이상, 팀 관리 경험, 거래처 네트워크 보유"></textarea>
+        <div class="form-hint">구직자 핵심 전문성과의 적합도는 결과 화면에서 AI·심사자가 정성 점수로 평가·보정합니다.</div>
+      </div>
+    </div>
+    <div class="field-row two">
+      <div><div class="field-label">희망 경력 연수</div>
+        <select id="e_years">
+          <option value="0">무관</option>
+          <option value="5">5년 이상</option>
+          <option value="10">10년 이상</option>
+          <option value="15">15년 이상</option>
+          <option value="20">20년 이상</option>
+        </select>
+      </div>
+      <div><div class="field-label">이전 직급 선호</div><input type="text" placeholder="예: 과장~부장급 / 임원급 가능"></div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-title"><i class="ti ti-coin" aria-hidden="true"></i> 처우 & 근무 조건 <span class="weight-note">매칭 가중치 30%</span></div>
+    <div class="field-row two">
+      <div><div class="field-label">제시 월 급여 범위<span class="req">*</span></div>
+        <select id="e_pay">
+          <option value="">선택</option>
+          <option value="1">200만원 미만</option>
+          <option value="2">200~250만원</option>
+          <option value="3">250~300만원</option>
+          <option value="4">300~350만원</option>
+          <option value="5">350~400만원</option>
+          <option value="6">400만원 이상</option>
+          <option value="0">협의 결정</option>
+        </select>
+      </div>
+      <div><div class="field-label">입사 희망 시기</div>
+        <div class="radio-group" style="margin-top:4px">
+          <label class="radio-item"><input type="radio" name="e_start" value="0"> 즉시</label>
+          <label class="radio-item"><input type="radio" name="e_start" value="1"> 1개월 이내</label>
+          <label class="radio-item"><input type="radio" name="e_start" value="2"> 2~3개월</label>
+          <label class="radio-item"><input type="radio" name="e_start" value="3"> 미정</label>
+        </div>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">주요 복리후생</div>
+        <input type="text" placeholder="예: 4대보험, 식비 지원, 교통비, 자기계발비, 유연근무 등">
+      </div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-title"><i class="ti ti-users" aria-hidden="true"></i> 조직문화 & 협업 방식 <span class="weight-note">매칭 가중치 30%</span></div>
+    <div class="field-row single">
+      <div><div class="field-label">우리 조직을 한 마디로 표현한다면</div>
+        <input type="text" placeholder="예: 소통은 수평적, 실행은 빠른 스타트업 문화">
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">의사결정 구조</div>
+        <div class="radio-group" style="margin-top:4px">
+          <label class="radio-item"><input type="radio" name="e_decision" value="horizontal"> 수평적·자율형</label>
+          <label class="radio-item"><input type="radio" name="e_decision" value="vertical"> 수직적·신속형</label>
+          <label class="radio-item"><input type="radio" name="e_decision" value="mixed"> 혼합형</label>
+        </div>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">채용 후보자에게 기대하는 태도·마인드셋</div>
+        <div class="check-group" id="e_mindset">
+          <label class="check-item"><input type="checkbox" value="ops"> 주도적 실행력</label>
+          <label class="check-item"><input type="checkbox" value="mentor"> 후배 코칭·멘토링</label>
+          <label class="check-item"><input type="checkbox" value="system"> 시스템 정비 역량</label>
+          <label class="check-item"><input type="checkbox" value="field"> 빠른 환경 적응력</label>
+          <label class="check-item"><input type="checkbox" value="network"> 대외 네트워크 활용</label>
+          <label class="check-item"><input type="checkbox" value="strategy"> 전략적 사고</label>
+        </div>
+      </div>
+    </div>
+    <div class="field-row single">
+      <div><div class="field-label">추가로 전달하고 싶은 사항</div>
+        <textarea placeholder="채용 배경, 팀 분위기, 또는 이 포지션에서 성공하기 위한 조언 등 자유롭게 작성해 주세요."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-row">
+    <button class="btn-secondary" onclick="switchTab('results')">매칭 결과 보기</button>
+    <button class="btn-primary" onclick="submitEmployer()">구인요구서 제출 ↗</button>
+  </div>
+</div>
+
+<!-- ===== 등록 명단 패널 ===== -->
+<div id="roster" class="form-panel">
+  <div class="seg">
+    <button data-v="seeker" class="active" onclick="setRosterView('seeker')">구직자 <span id="cnt-seeker">(0)</span></button>
+    <button data-v="employer" onclick="setRosterView('employer')">구인기업 <span id="cnt-employer">(0)</span></button>
+  </div>
+  <div id="roster-list"></div>
+</div>
+
+<!-- ===== 매칭 결과 패널 ===== -->
+<div id="results" class="form-panel">
+  <div class="results-toolbar">
+    <div class="tb-field">
+      <div class="field-label">매칭 기준</div>
+      <select id="match-mode" onchange="renderResults()">
+        <option value="s2e">구직자 → 기업 추천</option>
+        <option value="e2s">기업 → 구직자 추천</option>
+      </select>
+    </div>
+    <div class="tb-field">
+      <div class="field-label" id="base-label">기준 구직자</div>
+      <select id="base-select" onchange="renderResults()"></select>
+    </div>
+    <div class="tb-meta">
+      <span class="weights-pill">가중치 — 경력·직무 <b>40%</b> · 근무조건·처우 <b>30%</b> · 조직문화 <b>30%</b></span>
+    </div>
+    <div style="display:flex;align-items:flex-end">
+      <button id="btn-eval-all" class="btn-batch" onclick="evalAllAI()"><i class="ti ti-sparkles" aria-hidden="true"></i> 전체 AI 평가</button>
+    </div>
+    <div class="runtime-hint"><i class="ti ti-info-circle" aria-hidden="true"></i> AI 평가는 Claude 실행 환경 안에서 동작합니다. 로컬 단독 실행 시 자동으로 휴리스틱 점수를 유지합니다.</div>
+  </div>
+  <div id="results-list"></div>
+</div>
+
+<!-- ===== 감사 로그 패널 ===== -->
+<div id="audit" class="form-panel">
+  <div class="audit-toolbar">
+    <div class="at-title"><i class="ti ti-shield-check" aria-hidden="true"></i> 정성 평가 감사 로그</div>
+    <span class="audit-count" id="audit-count">0건 기록</span>
+    <div class="spacer"></div>
+    <button class="btn-export" onclick="exportAudit('json')"><i class="ti ti-file-code" aria-hidden="true"></i> JSON</button>
+    <button class="btn-export" onclick="exportAudit('csv')"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> CSV</button>
+    <button class="btn-export danger" onclick="resetDemo()"><i class="ti ti-trash" aria-hidden="true"></i> 데모 초기화</button>
+  </div>
+  <div class="runtime-hint" style="margin:-0.5rem 0 1rem"><i class="ti ti-info-circle" aria-hidden="true"></i> 기록은 append-only(추가 전용)입니다. 실서비스에서는 서버 측 변경 불가 저장소에 보관하고 무결성 해시를 함께 남기는 구조를 권장합니다.</div>
+  <div id="audit-list"></div>
+</div>
+</div>
+</div>
+
+<script>
+/* ---------- tab switching ---------- */
+function switchTab(id){
+  const order = ['seeker','employer','roster','results','audit'];
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const on = order[i]===id;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', on?'true':'false');
+  });
+  document.querySelectorAll('.form-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='results') renderResults();
+  if(id==='roster') renderRoster();
+  if(id==='audit') renderAudit();
+}
+
+/* ---------- seed pool (realistic 중장년 personas) ---------- */
+const STATE = {
+  seekers: [
+    {id:'S1', name:'박정호 (제조 영업 27년)', years:27, industry:'manufacturing', jobtype:'fulltime',
+     region:'gyeonggi-south', pay:4, start:1, org:'sme', decision:'vertical',
+     roles:['network','mentor'], expertise:'B2B 제조 영업, 거래처 네트워크, 가격 협상'},
+    {id:'S2', name:'이순영 (식품 품질 22년)', years:22, industry:'food', jobtype:'contract',
+     region:'seoul-ne', pay:3, start:0, org:'startup', decision:'horizontal',
+     roles:['system','field'], expertise:'식품 품질관리(HACCP), 생산 공정 표준화'},
+    {id:'S3', name:'김태경 (금융·신사업 30년)', years:32, industry:'finance', jobtype:'advisor',
+     region:'seoul-ne', pay:0, start:2, org:'startup', decision:'horizontal',
+     roles:['strategy','ops'], expertise:'신사업 기획, 플랫폼 사업화, 조직 운영'}
+  ],
+  employers: [
+    {id:'E1', name:'(주)상상우리 — 영업총괄', years:10, industry:'manufacturing', jobtype:'fulltime',
+     region:'gyeonggi-south', pay:4, start:1, org:'nonprofit', decision:'vertical',
+     mindset:['ops','network','mentor'], musthave:'B2B 제조 영업 10년+, 거래처 네트워크, 팀 관리'},
+    {id:'E2', name:'그린푸드랩 — 품질·운영 매니저', years:15, industry:'food', jobtype:'contract',
+     region:'seoul-ne', pay:3, start:0, org:'startup', decision:'horizontal',
+     mindset:['system','field'], musthave:'식품 품질/공정 표준화, HACCP 인증 경험'},
+    {id:'E3', name:'핀브릿지 — 신사업 자문', years:20, industry:'finance', jobtype:'advisor',
+     region:'seoul-ne', pay:0, start:2, org:'sme', decision:'horizontal',
+     mindset:['strategy','system'], musthave:'신사업 기획·사업화 경험, 조직 운영 자문'}
+  ],
+  qualOverrides: {}, // key `${sId}|${eId}` -> 0..100
+  qualReasons: {},   // key -> AI rationale (한 문장)
+  qualSource: {},    // key -> 'heuristic' | 'ai' | 'manual'
+  qualLoading: {},   // key -> bool
+  qualError: {},     // key -> message | null
+  auditLog: [],      // append-only event log
+  _auditSeq: 0,
+  rosterView: 'seeker'
+};
+
+/* ---------- label maps ---------- */
+const L = {
+  industry:{manufacturing:'제조',food:'식품',distribution:'유통',finance:'금융',it:'IT',welfare:'복지·공공',etc:'기타'},
+  jobtype:{fulltime:'정규직',contract:'계약직',parttime:'파트타임',freelance:'프리랜서',advisor:'자문·고문'},
+  org:{enterprise:'대기업·공공형',sme:'중견·중소형',startup:'스타트업형',nonprofit:'사회적기업·비영리형'},
+  region:{'seoul-ne':'서울 동북','seoul-sw':'서울 서남','seoul-central':'서울 도심','gyeonggi-south':'경기 남부','gyeonggi-north':'경기 북부','incheon':'인천','remote':'재택·원격'},
+  pay:{0:'협의',1:'~200만',2:'200~250만',3:'250~300만',4:'300~350만',5:'350~400만',6:'400만+'},
+  role:{system:'시스템·프로세스 구축',field:'현장 실무',mentor:'멘토·후진 양성',network:'영업·대외 네트워크',strategy:'전략·기획 자문',ops:'운영·실행 총괄'},
+  mindset:{ops:'주도적 실행력',mentor:'후배 코칭·멘토링',system:'시스템 정비',field:'빠른 환경 적응',network:'대외 네트워크 활용',strategy:'전략적 사고'}
+};
+
+/* related-industry table */
+const INDUSTRY_REL = {
+  manufacturing:['distribution'], distribution:['manufacturing','food'],
+  food:['distribution'], finance:['it'], it:['finance'], welfare:[], etc:[]
+};
+/* region adjacency */
+const REGION_ADJ = {
+  'seoul-ne':['seoul-central','gyeonggi-north'],
+  'seoul-sw':['seoul-central','gyeonggi-south','incheon'],
+  'seoul-central':['seoul-ne','seoul-sw','gyeonggi-north','gyeonggi-south'],
+  'gyeonggi-south':['seoul-sw','seoul-central','incheon'],
+  'gyeonggi-north':['seoul-ne','seoul-central'],
+  'incheon':['seoul-sw','gyeonggi-south'],
+  'remote':[]
+};
+/* role(seeker) <-> mindset(employer) shared codes already aligned */
+
+/* ---------- scoring ---------- */
+function clamp(n){return Math.max(0,Math.min(100,Math.round(n)));}
+
+function scoreCareer(s,e,qual){
+  // years (35%)
+  let years;
+  if(!e.years || e.years===0) years=100;
+  else if(s.years>=e.years) years=100;
+  else years=clamp(100-(e.years-s.years)*8);
+  // industry (25%)
+  let ind;
+  if(s.industry===e.industry) ind=100;
+  else if((INDUSTRY_REL[s.industry]||[]).includes(e.industry)) ind=62;
+  else ind=35;
+  // qualitative must-have fit (40%) — AI/reviewer score
+  const q = (qual==null)?defaultQual(s,e):qual;
+  const A = years*0.35 + ind*0.25 + q*0.40;
+  return {score:clamp(A), parts:[
+    {label:'경력 연수 충족', val:years, wt:'35%'},
+    {label:'업종 적합', val:ind, wt:'25%'},
+    {label:'전문성↔Must-have', val:q, wt:'40%', ai:true}
+  ]};
+}
+function scoreConditions(s,e){
+  // jobtype (30%)
+  let jt;
+  if(s.jobtype===e.jobtype) jt=100;
+  else if(compatibleType(s.jobtype,e.jobtype)) jt=70;
+  else jt=35;
+  // pay overlap (30%)
+  let pay;
+  if(s.pay===0||e.pay===0) pay=85;
+  else{ const d=e.pay-s.pay; pay = d>=0?100 : d===-1?70 : d===-2?45:25; }
+  // region (25%)
+  let reg;
+  if(s.region==='remote'||e.region==='remote') reg=90;
+  else if(s.region===e.region) reg=100;
+  else if((REGION_ADJ[s.region]||[]).includes(e.region)) reg=70;
+  else reg=40;
+  // timing (15%)
+  const t=Math.abs((s.start??3)-(e.start??3));
+  const tim = t===0?100:t===1?82:t===2?62:45;
+  const B = jt*0.30 + pay*0.30 + reg*0.25 + tim*0.15;
+  return {score:clamp(B), parts:[
+    {label:'고용 형태', val:jt, wt:'30%'},
+    {label:'급여 정합', val:pay, wt:'30%'},
+    {label:'근무 권역', val:reg, wt:'25%'},
+    {label:'입사 시기', val:tim, wt:'15%'}
+  ]};
+}
+function scoreCulture(s,e){
+  // org type (40%)
+  let org;
+  if(s.org===e.org) org=100;
+  else if(nearOrg(s.org,e.org)) org=72;
+  else org=42;
+  // decision (30%)
+  let dec;
+  const ed = e.decision==='mixed'?'any':e.decision;
+  if(s.decision==='any'||ed==='any') dec=82;
+  else if(s.decision===ed) dec=100;
+  else dec=52;
+  // role↔mindset overlap (30%)
+  const inter = (s.roles||[]).filter(r=>(e.mindset||[]).includes(r)).length;
+  const role = inter>=2?100:inter===1?72:42;
+  const C = org*0.40 + dec*0.30 + role*0.30;
+  return {score:clamp(C), parts:[
+    {label:'조직 유형', val:org, wt:'40%'},
+    {label:'의사결정', val:dec, wt:'30%'},
+    {label:'역할↔기대', val:role, wt:'30%'}
+  ]};
+}
+function compatibleType(a,b){
+  const grp=[['fulltime','contract'],['advisor','freelance','parttime'],['contract','parttime']];
+  return grp.some(g=>g.includes(a)&&g.includes(b));
+}
+function nearOrg(a,b){
+  const grp=[['enterprise','sme'],['startup','nonprofit'],['sme','startup']];
+  return grp.some(g=>g.includes(a)&&g.includes(b));
+}
+/* heuristic default for qualitative score before human review */
+function defaultQual(s,e){
+  const inter=(s.roles||[]).filter(r=>(e.mindset||[]).includes(r)).length;
+  let base = s.industry===e.industry?78:58;
+  base += inter*7;
+  return clamp(base);
+}
+
+function matchPair(s,e){
+  const key=`${s.id}|${e.id}`;
+  const qual = STATE.qualOverrides[key];
+  const A=scoreCareer(s,e,qual), B=scoreConditions(s,e), C=scoreCulture(s,e);
+  const overall = clamp(A.score*0.4 + B.score*0.3 + C.score*0.3);
+  return {A,B,C,overall,key};
+}
+
+/* ---------- reasons ---------- */
+function buildReasons(s,e,m){
+  const out=[];
+  const all=[...m.A.parts,...m.B.parts,...m.C.parts];
+  const top=all.filter(p=>p.val>=85).sort((a,b)=>b.val-a.val).slice(0,2);
+  const low=all.filter(p=>p.val<55).sort((a,b)=>a.val-b.val).slice(0,1);
+  top.forEach(p=>out.push({type:'plus',text:`${p.label} 적합도 높음 (${p.val})`}));
+  if(low.length) out.push({type:'minus',text:`${low[0].label} 보완 필요 (${low[0].val})`});
+  // industry context line
+  if(s.industry===e.industry) out.push({type:'plus',text:`동일 업종(${L.industry[s.industry]}) 경험 보유`});
+  return out.slice(0,3);
+}
+
+/* ---------- render ---------- */
+function tier(v){return v>=80?'high':v>=60?'mid':'low';}
+function tierLabel(v){return v>=80?'적극 추천':v>=60?'검토 권장':'적합도 낮음';}
+
+function renderResults(){
+  const mode=document.getElementById('match-mode').value;
+  const baseSel=document.getElementById('base-select');
+  const baseList = mode==='s2e'?STATE.seekers:STATE.employers;
+  document.getElementById('base-label').textContent = mode==='s2e'?'기준 구직자':'기준 기업';
+
+  // rebuild base options preserving selection
+  const prev=baseSel.value;
+  baseSel.innerHTML = baseList.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+  if([...baseSel.options].some(o=>o.value===prev)) baseSel.value=prev;
+  const baseId = baseSel.value || baseList[0]?.id;
+  if(!baseId){ document.getElementById('results-list').innerHTML='<div class="empty-state">등록된 데이터가 없습니다. 폼에서 먼저 제출해 주세요.</div>'; return; }
+  const base = baseList.find(x=>x.id===baseId);
+  const counterparts = mode==='s2e'?STATE.employers:STATE.seekers;
+
+  const rows = counterparts.map(c=>{
+    const s = mode==='s2e'?base:c;
+    const e = mode==='s2e'?c:base;
+    return {c, s, e, m:matchPair(s,e)};
+  }).sort((a,b)=>b.m.overall-a.m.overall);
+
+  document.getElementById('results-list').innerHTML = rows.map((r,i)=>card(r,i)).join('');
+}
+
+function bar(p){
+  const ai = p.ai?`<span class="ai-chip" style="margin-left:6px">AI</span>`:'';
+  return `<div class="score-row">
+    <div class="score-label">${p.label}<span class="wt">${p.wt}</span>${ai}</div>
+    <div class="score-bar"><div class="score-fill" style="width:${p.val}%"></div></div>
+    <div class="score-val">${p.val}</div>
+  </div>`;
+}
+
+function card(r,i){
+  const {c,s,e,m}=r;
+  const sub = `${L.jobtype[c.jobtype]||''} · ${L.region[c.region]||''} · ${L.industry[c.industry]||''}`;
+  const dim = [
+    {label:'경력·직무 적합도', wt:'40%', val:m.A.score, parts:m.A.parts},
+    {label:'근무조건·처우', wt:'30%', val:m.B.score, parts:m.B.parts},
+    {label:'조직문화', wt:'30%', val:m.C.score, parts:m.C.parts}
+  ];
+  const dimHtml = dim.map(d=>`
+    <div class="score-row">
+      <div class="score-label" style="font-weight:600">${d.label}<span class="wt">${d.wt}</span></div>
+      <div class="score-bar"><div class="score-fill" style="width:${d.val}%"></div></div>
+      <div class="score-val">${d.val}</div>
+    </div>
+    <div style="margin:2px 0 10px 12px;padding-left:10px;border-left:1px dashed var(--color-border-tertiary)">
+      ${d.parts.map(bar).join('')}
+    </div>`).join('');
+
+  const qualVal = (STATE.qualOverrides[m.key]!=null)?STATE.qualOverrides[m.key]:defaultQual(s,e);
+  const qSource = STATE.qualSource[m.key]||'heuristic';
+  const loading = !!STATE.qualLoading[m.key];
+  const reason = STATE.qualReasons[m.key];
+  const qErr = STATE.qualError[m.key];
+  const srcTag = qSource==='ai'
+      ? '<span class="src-tag ai">AI 평가</span>'
+      : qSource==='manual'
+        ? '<span class="src-tag manual">수동 보정</span>'
+        : '<span class="src-tag heuristic">휴리스틱 초안</span>';
+  const aiBtn = loading
+      ? '<button class="btn-ai" disabled><i class="ti ti-loader-2 spin" aria-hidden="true"></i> 평가 중</button>'
+      : `<button class="btn-ai" onclick="evalQualAI('${m.key}')"><i class="ti ti-sparkles" aria-hidden="true"></i> AI 평가</button>`;
+  const reasons = buildReasons(s,e,m).map(x=>`<div class="reason ${x.type}"><i class="ti ti-${x.type==='plus'?'circle-check':'alert-circle'}" aria-hidden="true"></i><span>${x.text}</span></div>`).join('');
+
+  return `<div class="match-card">
+    <div class="rank-accent"></div>
+    <div class="match-head">
+      <div>
+        <div class="match-id">#${i+1} · ${c.id}</div>
+        <div class="match-name">${c.name}</div>
+        <div class="match-sub">${sub} · 희망 ${L.pay[c.pay]}</div>
+      </div>
+      <div class="overall-wrap">
+        <div class="overall-num" style="color:${m.overall>=80?'#1d7a45':m.overall>=60?'#185FA5':'#9a3b25'}">${m.overall}<span style="font-size:14px">%</span></div>
+        <div class="overall-label">종합 적합도</div>
+        <div class="tier ${tier(m.overall)}">${tierLabel(m.overall)}</div>
+      </div>
+    </div>
+    ${dimHtml}
+    <div class="qual-block">
+      <div class="qual-head"><i class="ti ti-message-2-search" aria-hidden="true"></i> 전문성 ↔ Must-have 정성 평가 ${srcTag}</div>
+      <div class="qual-control">
+        <input type="range" min="0" max="100" value="${qualVal}" oninput="this.nextElementSibling.value=this.value" onchange="commitQual('${m.key}', this.value)" aria-label="정성 적합도 점수">
+        <input class="score-input" type="number" min="0" max="100" value="${qualVal}" onchange="commitQual('${m.key}', this.value)">
+        ${aiBtn}
+      </div>
+      ${reason?`<div class="qual-reason">“${reason}”</div>`:''}
+      ${qErr?`<div class="qual-reason err"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${qErr}</div>`:''}
+    </div>
+    <div class="reasons">${reasons}</div>
+  </div>`;
+}
+
+function effectiveQual(key){
+  if(STATE.qualOverrides[key]!=null) return STATE.qualOverrides[key];
+  const {s,e}=pairFromKey(key);
+  return (s&&e)?defaultQual(s,e):0;
+}
+function commitQual(key,val){
+  let v=parseInt(val,10); if(isNaN(v)) v=0; v=Math.max(0,Math.min(100,v));
+  const prev=effectiveQual(key);
+  STATE.qualOverrides[key]=v;
+  STATE.qualSource[key]='manual';
+  STATE.qualError[key]=null;
+  if(v!==prev){
+    logEvent({type:'manual', key, prevScore:prev, score:v, reason:'', reviewerOverride:true, model:null});
+  }
+  renderResults();
+}
+
+/* ---------- Claude API: qualitative Must-have fit ---------- */
+function pairFromKey(key){
+  const [sId,eId]=key.split('|');
+  return {s:STATE.seekers.find(x=>x.id===sId), e:STATE.employers.find(x=>x.id===eId)};
+}
+function qualPrompt(s,e){
+  return [
+    '다음은 중장년 재취업 매칭에서 한 구직자와 한 채용 포지션입니다.',
+    '',
+    '[구직자]',
+    `- 핵심 직무 전문성: ${s.expertise||'(미입력)'}`,
+    `- 업종: ${L.industry[s.industry]||s.industry}`,
+    `- 총 경력: ${s.years}년`,
+    '',
+    '[채용 포지션]',
+    `- 직무: ${e.name}`,
+    `- 반드시 필요한 경험/역량(Must-have): ${e.musthave||'(미입력)'}`,
+    `- 업종: ${L.industry[e.industry]||e.industry}`,
+    '',
+    '구직자의 전문성이 이 포지션의 Must-have를 얼마나 충족하는지 0~100 정수로 평가하고, 근거를 한국어 한 문장으로 작성하세요.',
+    '반드시 아래 JSON 형식으로만, 코드블록이나 다른 텍스트 없이 응답하세요:',
+    '{"score": <0-100 정수>, "reason": "<한국어 한 문장>"}'
+  ].join('\n');
+}
+async function callClaudeQual(s,e){
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-6",
+      max_tokens:1000,
+      system:"You are a hiring fit evaluator for mid-career re-employment matching. Respond ONLY with a single JSON object. No markdown, no code fences, no preamble.",
+      messages:[{role:"user", content: qualPrompt(s,e)}]
+    })
+  });
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  const data = await res.json();
+  const text = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+  const clean = text.replace(/```json/g,"").replace(/```/g,"").trim();
+  const parsed = JSON.parse(clean);
+  let score = parseInt(parsed.score,10);
+  if(isNaN(score)) throw new Error("invalid score");
+  score = Math.max(0,Math.min(100,score));
+  return {score, reason:(parsed.reason||"").toString().slice(0,200)};
+}
+async function evalQualAI(key){
+  const {s,e}=pairFromKey(key);
+  if(!s||!e) return;
+  STATE.qualLoading[key]=true; STATE.qualError[key]=null; renderResults();
+  const prev=effectiveQual(key);
+  try{
+    const {score,reason}=await callClaudeQual(s,e);
+    STATE.qualOverrides[key]=score;
+    STATE.qualReasons[key]=reason;
+    STATE.qualSource[key]='ai';
+    logEvent({type:'ai', key, prevScore:prev, score, reason, reviewerOverride:false, model:'claude-sonnet-4-6'});
+  }catch(err){
+    STATE.qualError[key]='AI 호출 실패 — 휴리스틱 점수를 유지합니다. (' + (err.message||'error') + ')';
+  }finally{
+    STATE.qualLoading[key]=false; renderResults();
+  }
+}
+async function evalAllAI(){
+  const btn=document.getElementById('btn-eval-all');
+  const mode=document.getElementById('match-mode').value;
+  const baseId=document.getElementById('base-select').value;
+  const baseList=mode==='s2e'?STATE.seekers:STATE.employers;
+  const base=baseList.find(x=>x.id===baseId);
+  if(!base) return;
+  const counterparts=mode==='s2e'?STATE.employers:STATE.seekers;
+  const keys=counterparts.map(c=>{
+    const s=mode==='s2e'?base:c, e=mode==='s2e'?c:base;
+    return `${s.id}|${e.id}`;
+  });
+  btn.disabled=true;
+  const orig=btn.innerHTML;
+  for(let i=0;i<keys.length;i++){
+    btn.innerHTML=`<i class="ti ti-loader-2 spin" aria-hidden="true"></i> 평가 중 ${i+1}/${keys.length}`;
+    await evalQualAI(keys[i]);
+  }
+  btn.disabled=false; btn.innerHTML=orig;
+}
+
+/* ---------- form capture ---------- */
+function val(id){const el=document.getElementById(id);return el?el.value:'';}
+function radioVal(name){const el=document.querySelector(`input[name="${name}"]:checked`);return el?el.value:'';}
+function checks(containerId){return [...document.querySelectorAll(`#${containerId} input:checked`)].map(i=>i.value);}
+
+function submitSeeker(){
+  const n=val('s_name')||`신규 구직자 ${STATE.seekers.length+1}`;
+  const obj={
+    id:'S'+(STATE.seekers.length+1+Math.floor(Math.random()*900)),
+    name:`${n} (입력)`,
+    years:parseInt(val('s_years'))||0,
+    industry:val('s_industry')||'etc',
+    jobtype:radioVal('s_jobtype')||'fulltime',
+    region:val('s_region')||'seoul-central',
+    pay: val('s_pay')===''?0:parseInt(val('s_pay')),
+    start: radioVal('s_start')===''?3:parseInt(radioVal('s_start')),
+    org:radioVal('s_org')||'sme',
+    decision:radioVal('s_decision')||'any',
+    roles:checks('s_roles'),
+    expertise:val('s_expertise')
+  };
+  STATE.seekers.unshift(obj);
+  document.getElementById('match-mode').value='s2e';
+  switchTab('results');
+  setTimeout(()=>{const sel=document.getElementById('base-select');sel.value=obj.id;renderResults();},0);
+}
+function submitEmployer(){
+  const n=val('e_company')||`신규 기업 ${STATE.employers.length+1}`;
+  const stage=val('e_stage');
+  const orgMap={early:'startup','growth-early':'startup',growth:'sme',mature:'sme'};
+  const obj={
+    id:'E'+(STATE.employers.length+1+Math.floor(Math.random()*900)),
+    name:`${n} — ${val('e_jobtitle')||'채용'} (입력)`,
+    years: val('e_years')===''?0:parseInt(val('e_years')),
+    industry:val('e_industry')||'etc',
+    jobtype:radioVal('e_type')||'fulltime',
+    region:val('e_region')||'seoul-central',
+    pay: val('e_pay')===''?0:parseInt(val('e_pay')),
+    start: radioVal('e_start')===''?3:parseInt(radioVal('e_start')),
+    org:orgMap[stage]||'sme',
+    decision:radioVal('e_decision')||'mixed',
+    mindset:checks('e_mindset'),
+    musthave:val('e_musthave')
+  };
+  STATE.employers.unshift(obj);
+  document.getElementById('match-mode').value='e2s';
+  switchTab('results');
+  setTimeout(()=>{const sel=document.getElementById('base-select');sel.value=obj.id;renderResults();},0);
+}
+
+/* ---------- audit log (append-only) ---------- */
+function logEvent(ev){
+  const {s,e}=pairFromKey(ev.key);
+  STATE.auditLog.push({
+    seq: ++STATE._auditSeq,
+    ts: new Date().toISOString(),
+    pairKey: ev.key,
+    seekerId: s?s.id:'', seekerName: s?s.name:'',
+    employerId: e?e.id:'', employerName: e?e.name:'',
+    type: ev.type,                 // 'ai' | 'manual'
+    model: ev.model||null,
+    prevScore: (ev.prevScore==null?null:ev.prevScore),
+    score: ev.score,
+    reason: ev.reason||'',
+    reviewerOverride: !!ev.reviewerOverride
+  });
+  updateAuditCount();
+  const panel=document.getElementById('audit');
+  if(panel && panel.classList.contains('active')) renderAudit();
+}
+function updateAuditCount(){
+  const n=STATE.auditLog.length;
+  const tab=document.getElementById('audit-tab-count');
+  const cnt=document.getElementById('audit-count');
+  if(tab) tab.textContent=`(${n})`;
+  if(cnt) cnt.textContent=`${n}건 기록`;
+}
+function fmtTs(iso){
+  const d=new Date(iso); const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function renderAudit(){
+  updateAuditCount();
+  const list=document.getElementById('audit-list');
+  if(!STATE.auditLog.length){
+    list.innerHTML='<div class="empty-state">아직 기록이 없습니다. 매칭 결과에서 “AI 평가” 또는 점수 수동 보정을 실행하면 이곳에 시각·모델·점수·근거가 남습니다.</div>';
+    return;
+  }
+  const rows=[...STATE.auditLog].sort((a,b)=>b.seq-a.seq).map(r=>{
+    const typeChip = r.type==='ai'
+      ? '<span class="type-chip ai">AI 평가</span>'
+      : '<span class="type-chip manual">수동 보정</span>';
+    const delta = (r.prevScore==null)
+      ? `<b>${r.score}</b>`
+      : `${r.prevScore}<span class="arrow">→</span><b>${r.score}</b>`;
+    const ovr = r.reviewerOverride
+      ? '<span class="ovr-yes">예</span>'
+      : '<span class="ovr-no">아니오</span>';
+    const reason = r.reason ? r.reason.replace(/</g,'&lt;') : '<span style="color:var(--color-text-tertiary)">—</span>';
+    return `<tr>
+      <td class="audit-ts">#${r.seq}<br>${fmtTs(r.ts)}</td>
+      <td class="audit-pair">${r.seekerId} ↔ ${r.employerId}
+        <small>${r.seekerName} · ${r.employerName}</small></td>
+      <td>${typeChip}</td>
+      <td class="audit-model">${r.model||'—'}</td>
+      <td class="delta">${delta}</td>
+      <td>${ovr}</td>
+      <td class="audit-reason">${reason}</td>
+    </tr>`;
+  }).join('');
+  list.innerHTML=`<div class="audit-scroll"><table class="audit-table">
+    <thead><tr>
+      <th>시각 (Seq / ISO)</th><th>대상</th><th>유형</th><th>모델</th>
+      <th>점수 (이전→이후)</th><th>심사자 보정</th><th>근거</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+function downloadBlob(text, filename, mime){
+  const blob=new Blob([text],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function exportAudit(fmt){
+  if(!STATE.auditLog.length){ alert('내보낼 기록이 없습니다.'); return; }
+  if(fmt==='json'){
+    downloadBlob(JSON.stringify(STATE.auditLog,null,2),'audit_log.json','application/json');
+    return;
+  }
+  const cols=['seq','ts','pairKey','seekerId','seekerName','employerId','employerName','type','model','prevScore','score','reviewerOverride','reason'];
+  const esc=v=>{ if(v==null) v=''; v=String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const lines=[cols.join(',')].concat(STATE.auditLog.map(r=>cols.map(c=>esc(r[c])).join(',')));
+  downloadBlob('\ufeff'+lines.join('\n'),'audit_log.csv','text/csv;charset=utf-8');
+}
+function resetDemo(){
+  if(!confirm('데모 데이터를 초기화합니다.\n정성 점수·근거·감사 로그가 모두 지워집니다. 계속할까요?')) return;
+  STATE.qualOverrides={}; STATE.qualReasons={}; STATE.qualSource={};
+  STATE.qualLoading={}; STATE.qualError={}; STATE.auditLog=[]; STATE._auditSeq=0;
+  updateAuditCount(); renderAudit(); renderResults();
+}
+
+/* ---------- roster (registered list) ---------- */
+function setRosterView(v){ STATE.rosterView=v; renderRoster(); }
+function renderRoster(){
+  const v=STATE.rosterView||'seeker';
+  document.querySelectorAll('#roster .seg button').forEach(b=>b.classList.toggle('active', b.dataset.v===v));
+  const cs=document.getElementById('cnt-seeker'), ce=document.getElementById('cnt-employer');
+  if(cs) cs.textContent=`(${STATE.seekers.length})`;
+  if(ce) ce.textContent=`(${STATE.employers.length})`;
+  const list=document.getElementById('roster-list');
+  const arr = v==='seeker'?STATE.seekers:STATE.employers;
+  if(!arr.length){ list.innerHTML='<div class="empty-state">등록된 항목이 없습니다. 입력 폼에서 제출하면 이 명단에 추가됩니다.</div>'; return; }
+  list.innerHTML = arr.map(x=> v==='seeker'?seekerRow(x):employerRow(x)).join('');
+}
+function tags(codes,map){ return (codes||[]).map(c=>`<span class="tag">${map[c]||c}</span>`).join(''); }
+function seekerRow(s){
+  const t=tags(s.roles,L.role);
+  return `<div class="roster-card">
+    <div class="rc-head">
+      <div><span class="rc-id">${s.id}</span><span class="rc-name">${s.name}</span></div>
+      <button class="btn-ai" onclick="gotoMatch('s2e','${s.id}')"><i class="ti ti-arrow-right" aria-hidden="true"></i> 기업 매칭</button>
+    </div>
+    <div class="rc-meta">경력 ${s.years}년 · ${L.industry[s.industry]||s.industry} · ${L.jobtype[s.jobtype]||s.jobtype} · ${L.region[s.region]||s.region} · 희망 ${L.pay[s.pay]}</div>
+    ${t?`<div class="tag-row">${t}</div>`:''}
+    ${s.expertise?`<div class="rc-expertise"><b>전문성</b>${s.expertise}</div>`:''}
+  </div>`;
+}
+function employerRow(e){
+  const t=tags(e.mindset,L.mindset);
+  return `<div class="roster-card">
+    <div class="rc-head">
+      <div><span class="rc-id">${e.id}</span><span class="rc-name">${e.name}</span></div>
+      <button class="btn-ai" onclick="gotoMatch('e2s','${e.id}')"><i class="ti ti-arrow-right" aria-hidden="true"></i> 구직자 매칭</button>
+    </div>
+    <div class="rc-meta">희망경력 ${e.years?e.years+'년+':'무관'} · ${L.industry[e.industry]||e.industry} · ${L.jobtype[e.jobtype]||e.jobtype} · ${L.region[e.region]||e.region} · 제시 ${L.pay[e.pay]}</div>
+    ${t?`<div class="tag-row">${t}</div>`:''}
+    ${e.musthave?`<div class="rc-expertise"><b>Must-have</b>${e.musthave}</div>`:''}
+  </div>`;
+}
+function gotoMatch(mode,id){
+  document.getElementById('match-mode').value=mode;
+  switchTab('results');
+  setTimeout(()=>{const sel=document.getElementById('base-select');sel.value=id;renderResults();},0);
+}
+
+/* init */
+renderResults();
+</script>
+</body>
+</html>
